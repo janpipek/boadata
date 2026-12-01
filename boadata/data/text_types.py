@@ -1,5 +1,3 @@
-import codecs
-
 from boadata.core import DataObject
 
 
@@ -18,5 +16,5 @@ class TextFile(DataObject):
 
     @classmethod
     def from_uri(cls, uri: str, **kwargs) -> "TextFile":
-        with codecs.open(uri, "r", encoding="utf-8") as f:
+        with open(uri, "r", encoding="utf-8") as f:
             return TextFile(uri=uri, inner_data=f.read(), **kwargs)

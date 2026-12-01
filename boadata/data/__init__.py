@@ -36,7 +36,7 @@ except ImportError:
     pass
 
 try:
-    # Dependence on feather
+    # Dependence on pyarrow
     from .feather_types import FeatherFile
 except ImportError:
     pass

@@ -19,13 +19,13 @@ class JsonFileDataset(PandasDataFrameBase):
 
     @classmethod
     def accepts_uri(cls, uri: str) -> bool:
-        return uri and uri.endswith(".json")
+        return bool(uri) and uri.endswith(".json")
 
     @staticmethod
     def _read_normalized_lines(uri: str, **kwargs) -> pd.DataFrame:
         with open(uri, "r") as infile:
             objects = [json.loads(line) for line in infile if line.strip()]
-        normalized_objects = pd.io.json.json_normalize(objects)
+        normalized_objects = pd.json_normalize(objects)
         return pd.DataFrame(normalized_objects, **kwargs)
 
     @staticmethod

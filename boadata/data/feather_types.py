@@ -1,6 +1,7 @@
 from typing import Optional
 
-import feather
+import pandas as pd
+import pyarrow.feather  # noqa: F401  (optional dependency, required by pandas)
 
 from boadata.core import DataObject
 from boadata.core.data_conversion import ChainConversion, IdentityConversion
@@ -22,6 +23,6 @@ class FeatherFile(PandasDataFrameBase):
     def from_uri(
         cls, uri: str, source: Optional[DataObject] = None, **kwargs
     ) -> "FeatherFile":
-        data = feather.read_dataframe(uri)
+        data = pd.read_feather(uri)
         result = cls(inner_data=data, uri=uri, source=source, **kwargs)
         return result

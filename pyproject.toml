@@ -41,7 +41,7 @@ classifiers = [
 [project.optional-dependencies]
 avro = ["fastavro>=1.9"]
 h5py = ["h5py>=3.11"]
-# feather = ["feather"]
+feather = ["pyarrow>=17.0"]
 excel = ["openpyxl>=3.1", "xlrd>=2.0"]
 google-cloud = ["google-cloud-storage>=2.14"]
 duckdb = ["duckdb>=1.1"]
@@ -69,7 +69,14 @@ target-version = "py311"
 [tool.isort]
 profile = "black"
 
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["boadata", "tests"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "ty==0.0.115",
 ]

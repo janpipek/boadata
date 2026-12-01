@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import Any
+
 import numpy as np
 
 from boadata.core import DataObject
@@ -12,6 +16,8 @@ class GetItemMixin:
 
 
 class SetItemMixin:
+    inner_data: Any
+
     def __setitem__(self, key, value, unwrap=True):
         import boadata
 
@@ -23,6 +29,8 @@ class SetItemMixin:
 @DataObject.proxy_methods("sum", "std", "max", "mean", "min")
 class StatisticsMixin:
     """ """
+
+    inner_data: Any
 
     def quantile(self, n, wrap=True):
         import boadata
@@ -83,6 +91,8 @@ class AsArrayMixin:
 
 
 class IteratorMixin:
+    inner_data: Any
+
     def __iter__(self):
         for item in self.inner_data:
             from boadata import wrap
@@ -91,5 +101,7 @@ class IteratorMixin:
 
 
 class CopyableMixin:
+    inner_data: Any
+
     def copy(self, *args):
         return self.__class__(inner_data=self.inner_data.copy(*args), source=self)

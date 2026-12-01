@@ -55,3 +55,6 @@ docs/_build/
 
 # VS Code
 .vscode/
+
+# Type checkers
+.mypy_cache/

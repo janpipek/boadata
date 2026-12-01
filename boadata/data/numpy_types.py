@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING, Any, Callable, Tuple
 
 import numpy as np
 
 from boadata.core import DataObject
-from boadata.core.data_conversion import ConstructorConversion, DataConversion
+from boadata.core.data_conversion import DataConversion
 from boadata.core.exceptions import UnsupportedDataUriError, UnsupportedOperationError
 
 from .mixins import (
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
     from boadata.data.plotting_types import HistogramData
 
 
-@ConstructorConversion.enable_to("pandas_series", condition=lambda x: x.ndim == 1)
 @DataObject.proxy_methods("__len__", wrap=False)
 class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
     real_type = np.ndarray
@@ -30,7 +29,7 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
     def shape(self) -> Tuple[int, ...]:
         return self.inner_data.shape
 
-    def dropna(self, flatten: bool = False) -> "NumpyArrayBase":
+    def dropna(self, flatten: bool = False) -> DataObject:
         if self.ndim > 1 and not flatten:
             raise RuntimeError(
                 "dropna not allowed for multidimensional arrays. Override by flatten=True"
@@ -50,6 +49,13 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
 
     def __to_numpy_array__(self) -> "NumpyArray":
         return NumpyArray(inner_data=self.inner_data, source=self)
+
+    @DataConversion.condition(lambda x: x.ndim == 1)
+    def __to_pandas_series__(self, **kwargs):
+        import pandas as pd
+
+        klass = DataObject.registered_types["pandas_series"]
+        return klass(inner_data=pd.Series(self.inner_data, **kwargs), source=self)
 
     @DataConversion.condition(lambda x: x.ndim == 2)
     def __to_pandas_data_frame__(self, name=None, columns=None, **kwargs):
@@ -92,11 +98,16 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
 
         return stats.mode(self.inner_data, axis=None).mode
 
-    def where(self, condition):
-        """Run a condition on numpy array
+    def where(
+        self, condition: str | Callable[[Any], bool], sql: bool = False
+    ) -> DataObject:
+        """Run a condition on numpy array.
 
-        :type condition: lambda (callable?)
+        A callable is applied element-wise; anything else is handled by
+        DataObject.where.
         """
+        if not callable(condition):
+            return super().where(condition, sql=sql)
         ufunc = np.frompyfunc(condition, 1, 1)
         indices = ufunc(self.inner_data).astype(bool)
         # raise RuntimeError("eee: {0}".format(indices.dtype))
