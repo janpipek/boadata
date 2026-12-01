@@ -14,7 +14,7 @@ except:
 from . import sql
 
 try:
-    # Dependence on pydons
+    # Dependence on scipy
     from . import matlab
 except:
     pass
