@@ -7,23 +7,22 @@ readme = "README.md"
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "Jan Pipek", email = "jan.pipek@gmail.com" }]
 dependencies = [
-    "numpy>1.21",
-    "pandas>2.0",
+    "numpy>=2.0",
+    "pandas>=2.2.2",
     "scipy>=1.14.1",
-    "sqlalchemy",
-    "numexpr",
-    "click",
-    "xarray",
-    "scipy",
-    "matplotlib",
-    "seaborn",
-    "tabulate",
-    "physt",
-    "typer",
-    "textual",
+    "sqlalchemy>=2.0",
+    "numexpr>=2.10",
+    "click>=8.1",
+    "xarray>=2024.6",
+    "matplotlib>=3.9",
+    "seaborn>=0.13.2",
+    "tabulate>=0.9",
+    "physt>=0.8",
+    "typer>=0.12",
+    "textual>=1.0",
     "clevercsv>=0.8.2",
     "textual-fastdatatable>=0.10.0",
-    "polars>=1.33.1",
+    "polars>=2.0",
     "narwhals>=2.5.0",
 ]
 classifiers = [
@@ -40,12 +39,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-avro = ["fastavro"]
-h5py = ["h5py"]
-pydataset = ["pydataset"]
+avro = ["fastavro>=1.9"]
+h5py = ["h5py>=3.11"]
+pydataset = ["pydataset>=0.2"]
 # feather = ["feather"]
-excel = ["openpyxl", "xlrd"]
-google-cloud = ["google-cloud-storage"]
+excel = ["openpyxl>=3.1", "xlrd>=2.0"]
+google-cloud = ["google-cloud-storage>=2.14"]
 
 [project.scripts]
 boa-table = "boadata.commands.boatable:run_app"
@@ -60,13 +59,6 @@ build-backend = "flit_core.buildapi"
 
 [tool.uv]
 package = true
-override-dependencies = [
-    "fonttools>=4.55.0",
-    "idna>=3.10",
-    "protobuf>=5.29.0",
-    "requests>=2.32.0",
-    "urllib3>=2.2.0",
-]
 
 [tool.ruff]
 # Be a bit tolerant

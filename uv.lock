@@ -13,15 +13,6 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
-[manifest]
-overrides = [
-    { name = "fonttools", specifier = ">=4.55.0" },
-    { name = "idna", specifier = ">=3.10" },
-    { name = "protobuf", specifier = ">=5.29.0" },
-    { name = "requests", specifier = ">=2.32.0" },
-    { name = "urllib3", specifier = ">=2.2.0" },
-]
-
 [[package]]
 name = "annotated-doc"
 version = "0.0.7"
@@ -108,29 +99,28 @@ pydataset = [
 [package.metadata]
 requires-dist = [
     { name = "clevercsv", specifier = ">=0.8.2" },
-    { name = "click" },
-    { name = "fastavro", marker = "extra == 'avro'" },
-    { name = "google-cloud-storage", marker = "extra == 'google-cloud'" },
-    { name = "h5py", marker = "extra == 'h5py'" },
-    { name = "matplotlib" },
+    { name = "click", specifier = ">=8.1" },
+    { name = "fastavro", marker = "extra == 'avro'", specifier = ">=1.9" },
+    { name = "google-cloud-storage", marker = "extra == 'google-cloud'", specifier = ">=2.14" },
+    { name = "h5py", marker = "extra == 'h5py'", specifier = ">=3.11" },
+    { name = "matplotlib", specifier = ">=3.9" },
     { name = "narwhals", specifier = ">=2.5.0" },
-    { name = "numexpr" },
-    { name = "numpy", specifier = ">1.21" },
-    { name = "openpyxl", marker = "extra == 'excel'" },
-    { name = "pandas", specifier = ">2.0" },
-    { name = "physt" },
-    { name = "polars", specifier = ">=1.33.1" },
-    { name = "pydataset", marker = "extra == 'pydataset'" },
-    { name = "scipy" },
+    { name = "numexpr", specifier = ">=2.10" },
+    { name = "numpy", specifier = ">=2.0" },
+    { name = "openpyxl", marker = "extra == 'excel'", specifier = ">=3.1" },
+    { name = "pandas", specifier = ">=2.2.2" },
+    { name = "physt", specifier = ">=0.8" },
+    { name = "polars", specifier = ">=2.0" },
+    { name = "pydataset", marker = "extra == 'pydataset'", specifier = ">=0.2" },
     { name = "scipy", specifier = ">=1.14.1" },
-    { name = "seaborn" },
-    { name = "sqlalchemy" },
-    { name = "tabulate" },
-    { name = "textual" },
+    { name = "seaborn", specifier = ">=0.13.2" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
+    { name = "tabulate", specifier = ">=0.9" },
+    { name = "textual", specifier = ">=1.0" },
     { name = "textual-fastdatatable", specifier = ">=0.10.0" },
-    { name = "typer" },
-    { name = "xarray" },
-    { name = "xlrd", marker = "extra == 'excel'" },
+    { name = "typer", specifier = ">=0.12" },
+    { name = "xarray", specifier = ">=2024.6" },
+    { name = "xlrd", marker = "extra == 'excel'", specifier = ">=2.0" },
 ]
 provides-extras = ["avro", "h5py", "pydataset", "excel", "google-cloud"]
 
