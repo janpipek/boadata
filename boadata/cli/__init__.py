@@ -29,7 +29,7 @@ def try_load(
     """
     kwargs = dict([param.split("=", 1) for param in parameters]) if parameters else {}
     do = load(uri, type, **kwargs)
-    if not do:
+    if do is None:
         raise RuntimeError(f"URI not understood: {uri}")
     return do
 

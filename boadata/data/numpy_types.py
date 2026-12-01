@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 @ConstructorConversion.enable_to("pandas_series", condition=lambda x: x.ndim == 1)
-@DataObject.proxy_methods("__len__")
+@DataObject.proxy_methods("__len__", wrap=False)
 class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
     real_type = np.ndarray
 
@@ -108,6 +108,40 @@ class NumpyArray(
     NumpyArrayBase, GetItemMixin, StatisticsMixin, NumericalMixin, AsArrayMixin
 ):
     type_name = "numpy_array"
+
+    @classmethod
+    def accepts_uri(cls, uri: str) -> bool:
+        if not uri:
+            return False
+        file, _, key = uri.partition("::")
+        if key:
+            return file.endswith(".npz")
+        return file.endswith((".npy", ".npz"))
+
+    @classmethod
+    def from_uri(cls, uri: str, **kwargs) -> "NumpyArray":
+        """Load an array from .npy file, or from .npz file (as file.npz::key).
+
+        A bare .npz URI is accepted only if the archive contains a single array.
+        """
+        file, _, key = uri.partition("::")
+        if file.endswith(".npy"):
+            return cls(inner_data=np.load(file, allow_pickle=False), uri=uri)
+        with np.load(file, allow_pickle=False) as archive:
+            if not key:
+                if len(archive.files) != 1:
+                    raise RuntimeError(
+                        f"'{file}' contains multiple arrays "
+                        f"({', '.join(archive.files)}); "
+                        f"select one with '{file}::<key>'."
+                    )
+                key = archive.files[0]
+            if key not in archive.files:
+                raise KeyError(
+                    f"Array '{key}' not found in '{file}' "
+                    f"(available: {', '.join(archive.files)})."
+                )
+            return cls(inner_data=archive[key], uri=f"{file}::{key}")
 
     @classmethod
     def random(cls, *shape) -> "NumpyArray":

@@ -1,4 +1,4 @@
-from . import file
+from . import file, numpy
 
 try:
     # Dependence on h5py
