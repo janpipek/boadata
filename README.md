@@ -51,7 +51,6 @@ Requirements
 * bokeh (to become optional instead of matplotlib)
 * seaborn
 * pandas_profiling (optional - dataframe summaries)
-* datadotworld (optional - for their datasets)
 
 * Python 3.11+
 
@@ -61,7 +60,5 @@ Supported formats and sources
 * HDF5
 * CSV (including web links)
 * SQL based on SqlAlchemy (sqlite supported)
-* pydataset datasets
 * seaborn datasets
 * MATLAB .fig files
-* data.world datasets/tables (that can be imported pandas dataframes)

@@ -18,19 +18,8 @@ from .text_types import TextFile
 from .xarray_types import XarrayDataArray, XarrayDataset
 
 try:
-    from .dw_types import DataWorldTable
-except ImportError:
-    pass
-
-try:
     # Dependence on h5py
     from .hdf5_types import Hdf5Dataset  # , Hdf5Table
-except ImportError:
-    pass
-
-try:
-    # Dependence on pydataset
-    from .pydataset_types import PyDataSet
 except ImportError:
     pass
 

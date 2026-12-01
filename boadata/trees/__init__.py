@@ -1,34 +1,24 @@
+# ruff: noqa: F401
 from . import file, numpy
 
 try:
     # Dependence on h5py
     from . import hdf5
-except:
+except ImportError:
     pass
 
-try:
-    # Dependence on pydataset
-    from . import pydaset
-except:
-    pass
 from . import sql
 
 try:
     # Dependence on scipy
     from . import matlab
-except:
+except ImportError:
     pass
 
 try:
     from . import excel
-except:
+except ImportError:
     pass
-
-try:
-    from . import dw
-except:
-    pass
-
 
 try:
     from . import google_storage

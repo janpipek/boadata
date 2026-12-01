@@ -41,7 +41,6 @@ classifiers = [
 [project.optional-dependencies]
 avro = ["fastavro>=1.9"]
 h5py = ["h5py>=3.11"]
-pydataset = ["pydataset>=0.2"]
 # feather = ["feather"]
 excel = ["openpyxl>=3.1", "xlrd>=2.0"]
 google-cloud = ["google-cloud-storage>=2.14"]
