@@ -40,7 +40,7 @@ class BlobNode(DataTree):
 
     @classmethod
     def accepts_uri(cls, uri: str) -> bool:
-        return re.match("^gs://[a-zA-Z0-9\\-\\.]+/[a-zA-Z0-9\\-\\./]+/$", uri)
+        return bool(re.match("^gs://[a-zA-Z0-9\\-\\.]+/[a-zA-Z0-9\\-\\./]+/$", uri))
 
     def load_children(self):
         client = storage.Client()

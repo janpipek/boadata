@@ -20,7 +20,9 @@ from boadata.core.exceptions import (
 )
 
 if TYPE_CHECKING:
-    from typing import Any, Callable, ClassVar, List, Optional, Tuple, Union
+    from typing import Any, Callable, ClassVar, List, Optional, Tuple, TypeVar, Union
+
+    DataObjectT = TypeVar("DataObjectT", bound=type["DataObject"])
 
 
 class _DataObjectRegistry:
@@ -29,7 +31,9 @@ class _DataObjectRegistry:
     registered_default_types = {}
 
     @staticmethod
-    def register_type(default: bool = False) -> Callable[[type], type]:
+    def register_type(
+        default: bool = False,
+    ) -> Callable[[DataObjectT], DataObjectT]:
         """Decorator that registers the data type
 
         :param default: Whether to serve as DataObject.from_native handler
@@ -43,7 +47,7 @@ class _DataObjectRegistry:
                 "Invalid use of decorator. Please, use DataObject.register_type() "
             )
 
-        def wrap(boadata_type: type) -> type:
+        def wrap(boadata_type: DataObjectT) -> DataObjectT:
             DataObject.registered_types[boadata_type.type_name] = boadata_type
             DataConversion.discover(boadata_type)
             if default:
@@ -104,7 +108,7 @@ class _DataObjectConversions:
             )
 
     @classmethod
-    def from_native(cls, native_object: Any, **kwargs) -> DataObject:
+    def from_native(cls: type[DataObject], native_object: Any, **kwargs) -> DataObject:
         """
 
         :param native_object:
@@ -129,7 +133,9 @@ class _DataObjectConversions:
                 return native_object.convert(cls.type_name, **kwargs)
             return cls(inner_data=native_object, **kwargs)
 
-    def is_convertible_to(self, new_type_name: Union[str, type]) -> bool:
+    def is_convertible_to(
+        self: DataObject, new_type_name: Union[str, type[DataObject]]
+    ) -> bool:
         """ """
         if isinstance(new_type_name, type):
             new_type, new_type_name = new_type_name, new_type_name.type_name
@@ -147,18 +153,18 @@ class _DataObjectConversions:
         return conversion.applies(self)
 
     @classmethod
-    def is_convertible_from(cls, data_object: DataObject) -> bool:
+    def is_convertible_from(cls: type[DataObject], data_object: DataObject) -> bool:
         return data_object.is_convertible_to(cls)
 
     @property
-    def allowed_conversions(self) -> List[Tuple[str, str]]:
+    def allowed_conversions(self: DataObject) -> List[Tuple[str, str]]:
         return [
             key
             for (key, conversion) in DataConversion.registered_conversions.items()
             if key[0] == self.type_name and conversion.applies(self)
         ]
 
-    def convert(self, new_type_name: str, **kwargs) -> DataObject:
+    def convert(self: DataObject, new_type_name: str, **kwargs) -> DataObject:
         """Convert to another boadata-supported type.
 
         Auto-conversion returns the same object.
@@ -206,7 +212,7 @@ class _DataObjectInterface:
     """
 
     @property
-    def shape(self) -> tuple[int, ...]:
+    def shape(self: DataObject) -> tuple[int, ...]:
         """Shape of the data.
 
         Example: Shape of the 4x3 matrix is (4, 3)
@@ -216,7 +222,7 @@ class _DataObjectInterface:
         return ()
 
     @property
-    def ndim(self) -> int:
+    def ndim(self: DataObject) -> int:
         """Dimensionality of the data.
 
         Example: A 4x3 matrix has dimensionality 2.
@@ -227,7 +233,7 @@ class _DataObjectInterface:
             return len(self.shape)
 
     @property
-    def size(self) -> int:
+    def size(self: DataObject) -> int:
         if hasattr(self.inner_data, "size"):
             return int(self.inner_data.size)
         else:
@@ -237,14 +243,14 @@ class _DataObjectInterface:
             return reduce(mul, self.shape, 1)
 
     @property
-    def dtype(self):
+    def dtype(self: DataObject):
         if hasattr(self.inner_data, "dtype"):
             return self.inner_data.dtype
         else:
             return None
 
     @property
-    def columns(self) -> list[str] | None:
+    def columns(self: DataObject) -> list[str] | None:
         """Column names (in multidimensional mappings, the value variables)
 
         Default variant understands pandas DataFrames
@@ -255,7 +261,7 @@ class _DataObjectInterface:
             return None
 
     @property
-    def name(self) -> str | None:
+    def name(self: DataObject) -> str | None:
         if hasattr(self.inner_data, "name"):
             return self.inner_data.name
         else:
@@ -270,6 +276,8 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
 
     It is necessary to keep all arguments keyword (enforceable in Python 3).
     """
+
+    _registered: ClassVar[bool] = False
 
     def __init__(
         self,
@@ -293,9 +301,10 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         if source is not None:
             self.source = weakref.ref(source)
 
-    real_type: ClassVar[type] = None
+    real_type: ClassVar[type | None] = None
 
-    type_name: ClassVar[str] = None
+    # Every registered type sets this; only unregistered (base) classes keep None.
+    type_name: ClassVar[str] = None  # ty: ignore[invalid-assignment]
 
     @property
     def title(self) -> str:
@@ -310,7 +319,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         wrap: bool = True,
         unwrap_args: bool = True,
         same_class: bool = True,
-        through: Optional[type] = None,
+        through: Optional[str] = None,
     ):
         """Decorator to apply on DataObject descendants.
 
@@ -365,8 +374,14 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
 
         Based on numexpr library
         """
+        getitem = getattr(self, "__getitem__", None)
+        columns = self.columns
+        if getitem is None or columns is None:
+            raise UnsupportedOperationError(
+                f"Object {type(self).__name__} does not support column expressions."
+            )
         local_dict = {
-            col: self[col].inner_data for col in self.columns if isinstance(col, str)
+            col: getitem(col).inner_data for col in columns if isinstance(col, str)
         }
         global_dict = {"nan": np.nan, "inf": np.inf}
         result = ne.evaluate(expression, local_dict=local_dict, global_dict=global_dict)
@@ -382,12 +397,13 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         :param sql: if True, the condition is evaluated as sql WHERE clause
         """
         if sql:
-            if "sql" not in dir(self):
+            sql_method = getattr(self, "sql", None)
+            if sql_method is None:
                 raise UnsupportedOperationError(
                     "Object {0} does not support SQL.".format(self.__class__.__name__)
                 )
             query = "SELECT * FROM data WHERE {0}".format(condition)
-            return self.sql(query, table_name="data")
+            return sql_method(query, table_name="data")
         else:
             # TODO: Allow to be lambda
             import numpy as np

@@ -2,8 +2,6 @@
 
 Currently, this includes just CSV-like files from command-based scoring."""
 
-import codecs
-
 import pandas as pd
 import xarray as xr
 
@@ -32,7 +30,7 @@ class Geant4Scoring(XarrayDatasetBase):
 
         mesh_name = ""
         scorers = []
-        with codecs.open(uri) as f:
+        with open(uri) as f:
             for i, line in enumerate(f):
                 if line.startswith("# mesh name: "):
                     mesh_name = line.split(":", 2)[-1].strip()  # noqa: F841

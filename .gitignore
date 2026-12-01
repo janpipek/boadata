@@ -54,3 +54,6 @@ coverage.xml
 
 # VS Code
 .vscode/
+
+# Type checkers
+.mypy_cache/

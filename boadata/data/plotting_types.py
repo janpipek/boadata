@@ -49,10 +49,12 @@ class XYPlotDataSeriesBase(DataObject):
     def shape(self):
         return (len(self.x), 2)
 
-    def where(self, condition):
+    def where(self, condition, sql: bool = False):
         """Run a condition on the data."""
         return (
-            self.convert("pandas_data_frame").where(condition).convert("xy_dataseries")
+            self.convert("pandas_data_frame")
+            .where(condition, sql=sql)
+            .convert("xy_dataseries")
         )
 
 

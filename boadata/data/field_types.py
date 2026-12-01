@@ -17,7 +17,7 @@ from .xarray_types import XarrayDataArrayBase, XarrayDatasetBase
 
 
 class AbstractFieldMap:
-    def get_last_axis(self, axis1, axis2) -> SystemError:
+    def get_last_axis(self, axis1, axis2) -> str | None:
         """Get the third axis for two selected ones.
 
         :rtype: str

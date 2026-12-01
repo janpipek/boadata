@@ -21,9 +21,9 @@ class ParquetFile(PandasDataFrameBase):
 
     @classmethod
     def from_uri(
-        cls, uri: str, *, source: Optional[DataObject] = None
+        cls, uri: str, *, source: Optional[DataObject] = None, **kwargs
     ) -> "ParquetFile":
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             data = pd.read_parquet(uri)
-        return cls(inner_data=data, uri=uri, source=source)
+        return cls(inner_data=data, uri=uri, source=source, **kwargs)

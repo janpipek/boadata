@@ -56,8 +56,8 @@ class AvroFile(DataObject):
         return bool(re.search("\\.avro$", uri.lower())) and fastavro.is_avro(uri)
 
     @classmethod
-    def from_uri(cls, uri: str) -> AvroFile:
-        return AvroFile(uri=uri)
+    def from_uri(cls, uri: str, **kwargs) -> AvroFile:
+        return cls(uri=uri, **kwargs)
 
     @property
     def shape(self) -> Tuple[int, ...]:

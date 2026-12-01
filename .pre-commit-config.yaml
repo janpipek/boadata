@@ -21,3 +21,11 @@ repos:
     hooks:
       - id: uv-lock
         args: ["--no-upgrade"]
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty (boadata/core)
+        entry: uv run ty check boadata/core
+        language: system
+        files: ^boadata/core/
+        pass_filenames: false
