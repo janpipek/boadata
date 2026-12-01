@@ -3,7 +3,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Iterable
 
-from boadata.core.data_object import DataObject, UnknownDataObjectError
+from boadata.core.data_object import DataObject
+from boadata.core.exceptions import UnsupportedDataUriError
 
 if TYPE_CHECKING:
     from typing import Iterator, List, Optional, Tuple
@@ -36,7 +37,7 @@ class DataNode:
 
         try:
             return DataObject.from_uri(self.uri)
-        except UnknownDataObjectError:
+        except UnsupportedDataUriError:
             return None
 
     @property
@@ -163,4 +164,3 @@ class DataNode:
             if child.title == name:
                 return child
         return None
-

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import os
 from typing import TYPE_CHECKING
+
+from boadata.core.exceptions import LoadError, UnsupportedTreeUriError
 
 from .data_node import DataNode
 
@@ -19,7 +20,7 @@ class DataTree(DataNode):
         return False
 
     @staticmethod
-    def register_tree(cls: Type[DataTree]) -> None:
+    def register_tree(cls: Type[DataTree]) -> Type[DataTree]:
         DataTree.registered_trees += [cls]
         return cls
 
@@ -27,26 +28,37 @@ class DataTree(DataNode):
     def from_uri(cls, uri: str) -> DataTree:
         """Load a tree from some URI.
 
-        :type uri: str
+        When called on DataTree itself, all registered trees accepting the URI
+        are tried and the last one that succeeds wins.
         """
-        if cls is DataTree:
-            tree = None
-            for klass in DataTree.registered_trees:
-                if klass.accepts_uri(uri):
-                    try:
-                        tree = klass(uri)
-                    except RuntimeError:
-                        pass
-                if os.path.isfile(uri):
-                    # TODO: Check mime types
-                    pass
-            if not tree:
-                raise RuntimeError(
-                    "No tree understood could be created from URI=" + uri
-                )
+        if cls is not DataTree:
+            return cls(uri=uri)
+        tree = None
+        declined: list[UnsupportedTreeUriError] = []
+        failures: list[Exception] = []
+        for klass in DataTree.registered_trees:
+            if klass.accepts_uri(uri):
+                try:
+                    tree = klass(uri=uri)
+                except UnsupportedTreeUriError as exc:
+                    # The tree declined the URI after a closer look.
+                    declined.append(exc)
+                except Exception as exc:
+                    exc.add_note(f"Raised by {klass.__name__}")
+                    failures.append(exc)
+        if tree is not None:
             return tree
-        else:
-            return cls(uri)
+        if failures:
+            raise LoadError(f"Cannot open '{uri}' as a tree.") from ExceptionGroup(
+                f"All candidate trees failed to open '{uri}'", failures
+            )
+        if len(declined) == 1:
+            raise declined[0]
+        if declined:
+            raise UnsupportedTreeUriError(
+                f"No tree can be created from '{uri}'."
+            ) from ExceptionGroup("All candidate trees declined", declined)
+        raise UnsupportedTreeUriError(f"No tree can be created from '{uri}'.")
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.uri})>"

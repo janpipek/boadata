@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 import boadata
+from boadata.core import UnsupportedDataUriError
 from boadata.data.numpy_types import NumpyArray
 from boadata.trees.numpy import NpzTree
 
@@ -35,12 +36,12 @@ def test_load_npz_single_array(tmp_path):
 
 
 def test_load_npz_multiple_arrays_requires_key(npz_path):
-    with pytest.raises(RuntimeError, match="a, b"):
+    with pytest.raises(UnsupportedDataUriError, match="a, b"):
         boadata.load(npz_path)
 
 
 def test_load_npz_missing_key(npz_path):
-    with pytest.raises(KeyError, match="available: a, b"):
+    with pytest.raises(UnsupportedDataUriError, match="available: a, b"):
         boadata.load(f"{npz_path}::c")
 
 

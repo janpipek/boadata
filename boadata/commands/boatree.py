@@ -5,6 +5,7 @@ import typer
 
 from boadata import tree
 from boadata.cli import dump_tree
+from boadata.core import LoadError, UnsupportedTreeUriError
 
 run_app = typer.Typer()
 
@@ -22,8 +23,11 @@ def main(
     # Flags taken from the `exa` tool
     try:
         the_tree = tree(uri)
-    except RuntimeError:
-        typer.secho(f"URI not understood: {uri}", color="red")
+    except UnsupportedTreeUriError:
+        typer.secho(f"URI not understood: {uri}", fg="red", err=True)
+        sys.exit(-1)
+    except LoadError as exc:
+        typer.secho(f"{exc} ({exc.__cause__!r})", fg="red", err=True)
         sys.exit(-1)
     else:
         dump_tree(

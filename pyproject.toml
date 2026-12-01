@@ -64,7 +64,7 @@ package = true
 # Be a bit tolerant
 # line-length = 100
 extend-exclude = ["docs"]
-target-version = "py39"
+target-version = "py311"
 
 [tool.isort]
 profile = "black"

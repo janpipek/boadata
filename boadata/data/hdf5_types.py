@@ -5,10 +5,7 @@ import numpy as np
 
 from boadata.core import DataObject
 from boadata.core.data_conversion import ChainConversion
-from boadata.core.data_object import (
-    InvalidDataObjectError,
-    UnknownDataObjectError,
-)
+from boadata.core.exceptions import InvalidInnerDataError, UnsupportedDataUriError
 from boadata.data.mixins import GetItemMixin
 
 
@@ -33,7 +30,7 @@ class Hdf5Dataset(DataObject):
             return
         # Lazy variant: keep only the URI, re-open the file on each access.
         if not uri:
-            raise InvalidDataObjectError("Either inner_data or uri must be given.")
+            raise InvalidInnerDataError("Either inner_data or uri must be given.")
         self._inner_data = None
         self.uri = uri
         if source is not None:
@@ -90,7 +87,7 @@ class Hdf5Dataset(DataObject):
         file, path = uri.split("::", 1)
         with h5py.File(file, "r") as h5file:
             if not isinstance(h5file.get(path), h5py.Dataset):
-                raise UnknownDataObjectError(f"'{path}' in {file} is not a dataset.")
+                raise UnsupportedDataUriError(f"'{path}' in {file} is not a dataset.")
         return cls(uri=uri, **kwargs)
 
 

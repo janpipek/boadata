@@ -6,6 +6,7 @@ import pandas as pd
 
 from boadata.core import DataObject
 from boadata.core.data_conversion import ChainConversion, IdentityConversion
+from boadata.core.exceptions import LoadError
 
 from .pandas_types import PandasDataFrameBase
 
@@ -61,4 +62,4 @@ class JsonFileDataset(PandasDataFrameBase):
             if not result.name:
                 result.inner_data.name = os.path.splitext(os.path.basename(uri))[0]
             return result
-        raise RuntimeError("No JSON reading method understands the file.")
+        raise LoadError("No JSON reading method understands the file.")

@@ -24,6 +24,7 @@ from sqlalchemy.exc import ArgumentError, NoSuchModuleError
 
 from boadata.core.data_conversion import ChainConversion
 from boadata.core.data_object import DataObject
+from boadata.core.exceptions import UnsupportedDataUriError
 from boadata.data.pandas_types import PandasDataFrameBase
 
 SQLITE_EXTENSIONS = (".db", ".sqlite", ".sqlite3")
@@ -117,7 +118,7 @@ class DatabaseTable(DataObject):
     def from_uri(cls, uri: str, **kwargs) -> DatabaseTable:
         db_url, table_name = split_uri(uri)
         if not (db_url and table_name):
-            raise ValueError(f"Not a database table URI: {uri}")
+            raise UnsupportedDataUriError(f"Not a database table URI: {uri}")
         engine = get_engine(db_url)
         table = reflect_table(engine, table_name)
         return cls(inner_data=table, engine=engine, uri=uri, **kwargs)

@@ -1,6 +1,7 @@
 import numpy as np
 
 from boadata.core import DataObject
+from boadata.core.exceptions import UnsupportedOperationError
 
 
 @DataObject.proxy_methods("__getitem__")
@@ -31,7 +32,7 @@ class StatisticsMixin:
         elif isinstance(self.inner_data, np.ndarray):
             result = np.percentile(self.inner_data, np.array(n) * 100.0)
         else:
-            raise RuntimeError("Object does not support quantiles")
+            raise UnsupportedOperationError("Object does not support quantiles")
         if wrap:
             return boadata.wrap(result, force=False)
         else:

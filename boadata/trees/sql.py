@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import sqlalchemy as sa
 
 from boadata.core import DataNode, DataTree
+from boadata.core.exceptions import UnsupportedTreeUriError
 from boadata.data.sql_types import TABLE_SEPARATOR, DatabaseTable, get_engine, split_uri
 
 if TYPE_CHECKING:
@@ -123,7 +124,7 @@ class DatabaseTree(BaseDatabaseTree):
     def __init__(self, uri: str, parent=None):
         db_url, table = split_uri(uri)
         if not db_url or table:
-            raise RuntimeError(f"Not a database URI: {uri}")
+            raise UnsupportedTreeUriError(f"Not a database URI: {uri}")
         super().__init__(parent, uri=db_url)
 
     @property

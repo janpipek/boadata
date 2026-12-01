@@ -11,6 +11,7 @@ from tabulate import tabulate
 
 from boadata import load
 from boadata.core.data_tree import DataTree
+from boadata.core.exceptions import UnsupportedDataUriError
 
 if TYPE_CHECKING:
     from typing import List, Optional
@@ -30,7 +31,7 @@ def try_load(
     kwargs = dict([param.split("=", 1) for param in parameters]) if parameters else {}
     do = load(uri, type, **kwargs)
     if do is None:
-        raise RuntimeError(f"URI not understood: {uri}")
+        raise UnsupportedDataUriError(f"URI not understood: {uri}")
     return do
 
 
