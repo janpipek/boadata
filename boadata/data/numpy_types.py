@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Tuple
 import numpy as np
 
 from boadata.core import DataObject
-from boadata.core.data_conversion import ConstructorConversion, DataConversion
+from boadata.core.data_conversion import DataConversion
 from boadata.core.exceptions import UnsupportedDataUriError, UnsupportedOperationError
 
 from .mixins import (
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
     from boadata.data.plotting_types import HistogramData
 
 
-@ConstructorConversion.enable_to("pandas_series", condition=lambda x: x.ndim == 1)
 @DataObject.proxy_methods("__len__", wrap=False)
 class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
     real_type = np.ndarray
@@ -50,6 +49,13 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
 
     def __to_numpy_array__(self) -> "NumpyArray":
         return NumpyArray(inner_data=self.inner_data, source=self)
+
+    @DataConversion.condition(lambda x: x.ndim == 1)
+    def __to_pandas_series__(self, **kwargs):
+        import pandas as pd
+
+        klass = DataObject.registered_types["pandas_series"]
+        return klass(inner_data=pd.Series(self.inner_data, **kwargs), source=self)
 
     @DataConversion.condition(lambda x: x.ndim == 2)
     def __to_pandas_data_frame__(self, name=None, columns=None, **kwargs):

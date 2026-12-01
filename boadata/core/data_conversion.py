@@ -172,6 +172,7 @@ class DataConversion:
                 raise RegistrationError(
                     "Cannot decorate already registered types with conversions."
                 )
+            _require_type_name(type1)
             kwargs["condition"] = condition
             conversion = cls(type1, type2, **kwargs)
             conversion._register()
@@ -182,12 +183,23 @@ class DataConversion:
     @classmethod
     def enable_from(cls, type1, condition=None, **kwargs):
         def wrap(type2):
+            _require_type_name(type2)
             kwargs["condition"] = condition
             conversion = cls(type1, type2, **kwargs)
             conversion._register()
             return type2
 
         return wrap
+
+
+def _require_type_name(boadata_type: type[DataObject]) -> None:
+    # Without a type_name, the conversion would be registered under None and
+    # never apply. Base classes should define __to_*__ / __from_*__ methods.
+    if boadata_type.type_name is None:
+        raise RegistrationError(
+            f"Cannot register conversions for {boadata_type.__name__}: it has no "
+            "type_name. Use __to_<type>__ / __from_<type>__ methods on base classes."
+        )
 
 
 class ChainConversion(DataConversion):
