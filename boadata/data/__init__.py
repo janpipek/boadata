@@ -35,7 +35,7 @@ except ImportError:
     pass
 
 try:
-    # Dependence on pydons
+    # Dependence on scipy
     from .matlab_types import MatlabFigXYData
 except ImportError:
     pass
