@@ -1,5 +1,7 @@
 import numpy as np
+import pytest
 
+from boadata.core.exceptions import UnsupportedOperationError
 from boadata.data.numpy_types import NumpyArray
 
 
@@ -15,6 +17,10 @@ class TestNumpyWhere:
 
     def test_function(self):
         pass
+
+    def test_sql_is_unsupported(self):
+        with pytest.raises(UnsupportedOperationError):
+            self.array.where("x > 1", sql=True)
 
 
 class TestNumpyToPandasSeries:
