@@ -27,9 +27,9 @@ class ExcelSheetNode(DataNode):
 
 @DataTree.register_tree
 class ExcelFile(DataTree):
-    def __init__(self, path, parent=None):
-        super(ExcelFile, self).__init__(parent)
-        self.path = path
+    def __init__(self, uri, parent=None):
+        super().__init__(parent=parent, uri=uri)
+        self.path = uri
         self.xls = None  # Load it lazily
 
     node_type = "Excel"

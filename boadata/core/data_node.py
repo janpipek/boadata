@@ -5,12 +5,10 @@ from typing import TYPE_CHECKING, Iterable
 
 import blinker
 
-from boadata.core.data_object import UnknownDataObjectError
+from boadata.core.data_object import DataObject, UnknownDataObjectError
 
 if TYPE_CHECKING:
     from typing import Iterator, List, Optional, Tuple
-
-    from boadata.core.data_object import DataObject
 
 
 class DataNode:
@@ -115,6 +113,8 @@ class DataNode:
         """Whether the node can serve as a root of another tree."""
         from .data_tree import DataTree
 
+        if not self.uri:
+            return False
         for cls in DataTree.registered_trees:
             if cls.accepts_uri(self.uri) and cls != self.__class__:
                 return True

@@ -147,11 +147,10 @@ def dump_tree(
 
         if show_info and (data_object := node.data_object):
             try:
-                stream.write(
-                    f" = {data_object.type_name}("
-                    + " x ".join(str(i) for i in data_object.shape)
-                    + ")"
-                )
+                info = " x ".join(str(i) for i in data_object.shape)
+                if (dtype := data_object.dtype) is not None:
+                    info += f", {dtype}"
+                stream.write(f" = {data_object.type_name}({info})")
             except RuntimeError:
                 stream.write(f" = {data_object.type_name}(ERROR)")
         stream.write("\n")
