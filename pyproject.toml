@@ -68,3 +68,8 @@ target-version = "py39"
 
 [tool.isort]
 profile = "black"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
