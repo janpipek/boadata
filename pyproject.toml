@@ -44,6 +44,7 @@ h5py = ["h5py>=3.11"]
 # feather = ["feather"]
 excel = ["openpyxl>=3.1", "xlrd>=2.0"]
 google-cloud = ["google-cloud-storage>=2.14"]
+duckdb = ["duckdb>=1.1"]
 
 [project.scripts]
 boa-table = "boadata.commands.boatable:run_app"

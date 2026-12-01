@@ -28,6 +28,9 @@ from boadata.data.pandas_types import PandasDataFrameBase
 
 SQLITE_EXTENSIONS = (".db", ".sqlite", ".sqlite3")
 
+# Handled by dedicated (non-SQLAlchemy) types, see duckdb_types
+NATIVE_BACKENDS = {"duckdb"}
+
 TABLE_SEPARATOR = "::"
 
 
@@ -45,6 +48,8 @@ def normalize_db_url(db: str) -> str | None:
         url = make_url(db)
         url.get_dialect()  # Raises if the dialect is unknown
     except (ArgumentError, NoSuchModuleError, ValueError):
+        return None
+    if url.get_backend_name() in NATIVE_BACKENDS:
         return None
     if url.get_backend_name() == "sqlite" and url.database:
         url = url.set(database=os.path.expanduser(url.database))

@@ -52,3 +52,10 @@ try:
     from .avro_types import AvroFile
 except ImportError:
     pass
+
+
+try:
+    # Dependence on duckdb
+    from .duckdb_types import DuckDBTable
+except ImportError:
+    pass
