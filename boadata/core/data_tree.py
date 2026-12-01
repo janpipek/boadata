@@ -32,10 +32,10 @@ class DataTree(DataNode):
         if cls is DataTree:
             tree = None
             for klass in DataTree.registered_trees:
-                if cls.accepts_uri(uri):
+                if klass.accepts_uri(uri):
                     try:
                         tree = klass(uri)
-                    except:
+                    except RuntimeError:
                         pass
                 if os.path.isfile(uri):
                     # TODO: Check mime types
