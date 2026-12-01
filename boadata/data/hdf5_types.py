@@ -1,10 +1,14 @@
-# Currently broken - odo does not exist anymore
+import weakref
 
 import h5py
 import numpy as np
 
 from boadata.core import DataObject
 from boadata.core.data_conversion import ChainConversion
+from boadata.core.data_object import (
+    InvalidDataObjectError,
+    UnknownDataObjectError,
+)
 from boadata.data.mixins import GetItemMixin
 
 
@@ -23,6 +27,34 @@ class Hdf5Dataset(DataObject):
 
     type_name = "hdf5_dataset"
 
+    def __init__(self, inner_data=None, uri=None, source=None, **kwargs):
+        if inner_data is not None:
+            super().__init__(inner_data=inner_data, uri=uri, source=source, **kwargs)
+            return
+        # Lazy variant: keep only the URI, re-open the file on each access.
+        if not uri:
+            raise InvalidDataObjectError("Either inner_data or uri must be given.")
+        self._inner_data = None
+        self.uri = uri
+        if source is not None:
+            self.source = weakref.ref(source)
+
+    @property
+    def inner_data(self) -> h5py.Dataset:
+        """The h5py dataset.
+
+        If the object was created lazily (from URI), the file is opened read-only
+        on each access and closes once the returned dataset is no longer referenced.
+        """
+        if self._inner_data is not None:
+            return self._inner_data
+        file, path = self.uri.split("::", 1)
+        return h5py.File(file, "r")[path]
+
+    @inner_data.setter
+    def inner_data(self, value: h5py.Dataset) -> None:
+        self._inner_data = value
+
     @property
     def shape(self):
         return self.inner_data.shape
@@ -38,15 +70,28 @@ class Hdf5Dataset(DataObject):
 
     @classmethod
     def __from_numpy_array__(cls, data_object, uri, **kwargs):
-        file, dataset = uri.split("::")
-        h5file = h5py.File(file)
-        ds = h5file.create_dataset(dataset, data=data_object.inner_data)
-        return Hdf5Dataset(ds, source=data_object, uri=uri)
+        file, dataset = uri.split("::", 1)
+        with h5py.File(file, "a") as h5file:
+            h5file.create_dataset(dataset, data=data_object.inner_data)
+        return cls(uri=uri, source=data_object)
 
     @classmethod
     def accepts_uri(cls, uri):
-        # TODO: Fix this
-        return False
+        if not uri or "::" not in uri:
+            return False
+        file, _ = uri.split("::", 1)
+        try:
+            return h5py.is_hdf5(file)
+        except OSError:
+            return False
+
+    @classmethod
+    def from_uri(cls, uri, **kwargs):
+        file, path = uri.split("::", 1)
+        with h5py.File(file, "r") as h5file:
+            if not isinstance(h5file.get(path), h5py.Dataset):
+                raise UnknownDataObjectError(f"'{path}' in {file} is not a dataset.")
+        return cls(uri=uri, **kwargs)
 
 
 @DataObject.register_type()

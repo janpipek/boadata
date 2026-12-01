@@ -68,3 +68,9 @@ class DatasetNode(Hdf5Node):
     @property
     def uri(self):
         return "{0}::{1}".format(self.h5_object.file.filename, self.h5_object.name[1:])
+
+    @property
+    def data_object(self):
+        from boadata.data.hdf5_types import Hdf5Dataset
+
+        return Hdf5Dataset(inner_data=self.h5_object, uri=self.uri)

@@ -274,7 +274,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
             )
         self.inner_data = inner_data
         self.uri = uri
-        if source:
+        if source is not None:
             self.source = weakref.ref(source)
 
     changed = blinker.Signal("changed")  # For dynamic data objects
