@@ -279,10 +279,14 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         **kwargs,
     ):
         if self.real_type and not isinstance(inner_data, self.real_type):
-            raise InvalidInnerDataError(
-                "Invalid type of inner data: `{0}` instead of expected `{1}`".format(
-                    inner_data.__class__.__name__, self.real_type.__name__
+            if inner_data is None:
+                raise InvalidInnerDataError(
+                    f"{type(self).__name__} requires inner_data of type "
+                    f"`{self.real_type.__name__}`."
                 )
+            raise InvalidInnerDataError(
+                f"Invalid type of inner data: `{type(inner_data).__name__}` "
+                f"instead of expected `{self.real_type.__name__}`."
             )
         self.inner_data = inner_data
         self.uri = uri
