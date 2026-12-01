@@ -332,7 +332,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
                     else:
                         try:
                             return DataObject.from_native(result)
-                        except RuntimeError:
+                        except UnknownDataObjectError:
                             return result
 
                 return proxied_method
