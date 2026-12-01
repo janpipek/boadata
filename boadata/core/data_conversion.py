@@ -3,10 +3,15 @@ from __future__ import annotations
 from collections import OrderedDict
 from typing import TYPE_CHECKING
 
-from boadata.core.exceptions import ConversionNotApplicableError, RegistrationError
+from boadata.core.exceptions import (
+    ConversionError,
+    ConversionNotApplicableError,
+    RegistrationError,
+)
 
 if TYPE_CHECKING:
-    from typing import Type, Union
+    from collections.abc import Callable
+    from typing import Any, Type, Union
 
     from boadata.core import DataObject
 
@@ -25,11 +30,11 @@ class DataConversion:
         self,
         type_name1: Union[str, Type[DataObject]],
         type_name2: Union[str, Type[DataObject]],
-        method=None,
-        condition=None,
+        method: Callable[..., DataObject] | None = None,
+        condition: Callable[[Any], bool] | None = None,
     ):
-        self._type1 = None
-        self._type2 = None
+        self._type1: type[DataObject] | None = None
+        self._type2: type[DataObject] | None = None
 
         # Unify arguments
         if isinstance(type_name1, type):
@@ -43,7 +48,8 @@ class DataConversion:
         self.type_name2 = type_name2
 
         self.method = method
-        self.condition = condition
+        # Not `self.condition`: that would shadow the `condition` decorator below.
+        self._condition = condition
 
     registered_conversions = OrderedDict()
 
@@ -64,7 +70,7 @@ class DataConversion:
         if target_type_name != self.type_name2:
             return False
 
-        if self.condition and not self.condition(origin):
+        if self._condition and not self._condition(origin):
             return False
         return True
 
@@ -79,7 +85,7 @@ class DataConversion:
     #     return OrderedDict()
 
     @property
-    def type1(self) -> DataObject:
+    def type1(self) -> type[DataObject]:
         from .data_object import DataObject
 
         if not self._type1:
@@ -87,7 +93,7 @@ class DataConversion:
         return self._type1
 
     @property
-    def type2(self) -> DataObject:
+    def type2(self) -> type[DataObject]:
         from .data_object import DataObject
 
         if not self._type2:
@@ -102,6 +108,10 @@ class DataConversion:
         return self._convert(origin, **kwargs)
 
     def _convert(self, origin, **kwargs):
+        if self.method is None:
+            raise ConversionError(
+                f"No conversion method defined from {self.type_name1} to {self.type_name2}."
+            )
         return self.method(origin, **kwargs)
 
     @staticmethod
@@ -158,7 +168,7 @@ class DataConversion:
     @classmethod
     def enable_to(cls, type2, condition=None, **kwargs):
         def wrap(type1):
-            if hasattr(type1, "_registered"):
+            if type1._registered:
                 raise RegistrationError(
                     "Cannot decorate already registered types with conversions."
                 )
@@ -211,7 +221,12 @@ class ConstructorConversion(DataConversion):
     """Conversion that uses constructor for conversion of inner data."""
 
     def _convert(self, origin, **kwargs):
-        new_inner_data = self.type2.real_type(origin.inner_data)
+        real_type = self.type2.real_type
+        if real_type is None:
+            raise ConversionError(
+                f"{self.type2.__name__} has no real_type to construct inner data with."
+            )
+        new_inner_data = real_type(origin.inner_data)
         return self.type2(inner_data=new_inner_data, source=origin)
 
 

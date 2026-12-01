@@ -10,7 +10,7 @@ arbitrary data sources (CSV, HDF5, SQL, DuckDB, Excel, numpy, …).
 - Tests: `uv run pytest` (or a single file, e.g. `uv run pytest tests/data/test_duckdb_types.py`)
 - Lint/format: `uv run ruff check .` and `uv run ruff format .`; imports sorted with isort (black profile).
   `pre-commit run --all-files` runs everything.
-- Type check: `uv run ty check` (config in `[tool.ty]` in `pyproject.toml`; not yet clean or enforced).
+- Type check: `uv run ty check` (config in `[tool.ty]` in `pyproject.toml`). Only `boadata/core` is clean and enforced by pre-commit; keep it at zero.
 - CLI entry points (see `[project.scripts]`): `boa-describe`, `boa-tree`, `boa-cat`,
   `boa-convert`, `boa-table`.
 

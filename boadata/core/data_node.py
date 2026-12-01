@@ -4,7 +4,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from boadata.core.data_object import DataObject
-from boadata.core.exceptions import UnsupportedDataUriError
+from boadata.core.exceptions import UnsupportedDataUriError, UnsupportedTreeUriError
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -100,6 +100,8 @@ class DataNode:
     def subtree(self) -> DataNode:
         from boadata import tree
 
+        if not self.uri:
+            raise UnsupportedTreeUriError(f"{self} has no URI to open a subtree from.")
         return tree(self.uri)
 
     def has_subtree(self) -> bool:
