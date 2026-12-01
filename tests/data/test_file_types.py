@@ -31,3 +31,28 @@ class TestFromUriAcceptsKwargs:
 
         parquet = ParquetFile.from_uri(str(path), unused_option=True)
         assert parquet.inner_data["a"].tolist() == [1, 2]
+
+
+class TestFeather:
+    @pytest.fixture(autouse=True)
+    def _requires_pyarrow(self):
+        pytest.importorskip("pyarrow")
+
+    def test_from_uri(self, tmp_path):
+        import pandas as pd
+
+        path = tmp_path / "data.feather"
+        pd.DataFrame({"a": [1, 2]}).to_feather(path)
+
+        data = DataObject.from_uri(str(path))
+        assert data.type_name == "feather"
+        assert data.inner_data["a"].tolist() == [1, 2]
+
+    def test_convert_from_pandas(self, tmp_path):
+        import pandas as pd
+
+        path = tmp_path / "out.feather"
+        df = DataObject.from_native(pd.DataFrame({"a": [1, 2]}))
+        feather = df.convert("feather", uri=str(path))
+        assert feather.type_name == "feather"
+        assert pd.read_feather(path)["a"].tolist() == [1, 2]

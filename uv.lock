@@ -89,6 +89,9 @@ excel = [
     { name = "openpyxl" },
     { name = "xlrd" },
 ]
+feather = [
+    { name = "pyarrow" },
+]
 google-cloud = [
     { name = "google-cloud-storage" },
 ]
@@ -118,6 +121,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.2.2" },
     { name = "physt", specifier = ">=0.8" },
     { name = "polars", specifier = ">=2.0" },
+    { name = "pyarrow", marker = "extra == 'feather'", specifier = ">=17.0" },
     { name = "scipy", specifier = ">=1.14.1" },
     { name = "seaborn", specifier = ">=0.13.2" },
     { name = "sqlalchemy", specifier = ">=2.0" },
@@ -128,7 +132,7 @@ requires-dist = [
     { name = "xarray", specifier = ">=2024.6" },
     { name = "xlrd", marker = "extra == 'excel'", specifier = ">=2.0" },
 ]
-provides-extras = ["avro", "h5py", "excel", "google-cloud", "duckdb"]
+provides-extras = ["avro", "h5py", "feather", "excel", "google-cloud", "duckdb"]
 
 [package.metadata.requires-dev]
 dev = [

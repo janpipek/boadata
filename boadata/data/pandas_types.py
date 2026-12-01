@@ -168,9 +168,7 @@ class PandasDataFrameBase(_PandasBase):
     def __to_feather__(self, uri: str):
         if "feather" not in DataObject.registered_types:
             raise RuntimeError("Cannot convert to feather.")
-        import feather
-
-        feather.write_dataframe(self.inner_data, uri)
+        self.inner_data.to_feather(uri)
         return DataObject.registered_types["feather"].from_uri(uri, source=self)
 
     # def __to_db_table__(self, uri: str):
