@@ -10,7 +10,7 @@ import numpy as np
 from boadata.core.data_conversion import ConversionUnknown, DataConversion
 
 if TYPE_CHECKING:
-    from typing import Any, Callable, ClassVar, List, Optional, Tuple, Type, Union
+    from typing import Any, Callable, ClassVar, List, Optional, Tuple, Union
 
 
 class UnknownDataObjectError(Exception):
@@ -193,7 +193,7 @@ class _DataObjectInterface:
     """
 
     @property
-    def shape(self) -> Tuple[int, ...]:
+    def shape(self) -> tuple[int, ...]:
         """Shape of the data.
 
         Example: Shape of the 4x3 matrix is (4, 3)
@@ -221,7 +221,7 @@ class _DataObjectInterface:
             from functools import reduce
             from operator import mul
 
-            reduce(mul, self.shape, 1)
+            return reduce(mul, self.shape, 1)
 
     @property
     def dtype(self):
@@ -231,7 +231,7 @@ class _DataObjectInterface:
             return None
 
     @property
-    def columns(self) -> Optional[List[str]]:
+    def columns(self) -> list[str] | None:
         """Column names (in multidimensional mappings, the value variables)
 
         Default variant understands pandas DataFrames
@@ -242,7 +242,7 @@ class _DataObjectInterface:
             return None
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         if hasattr(self.inner_data, "name"):
             return self.inner_data.name
         else:
@@ -276,7 +276,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         if source is not None:
             self.source = weakref.ref(source)
 
-    real_type: ClassVar[Type] = None
+    real_type: ClassVar[type] = None
 
     type_name: ClassVar[str] = None
 
