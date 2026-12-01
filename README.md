@@ -45,7 +45,6 @@ Requirements
 * numexpr
 * click
 * tabulate
-* blinker (perhaps to be removed)
 * h5py (optional)
 * sqlalchemy (optional)
 * matplotlib (to become optional)
