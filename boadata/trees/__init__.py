@@ -10,6 +10,12 @@ except ImportError:
 from . import sql
 
 try:
+    # Dependence on duckdb
+    from . import duckdb
+except ImportError:
+    pass
+
+try:
     # Dependence on scipy
     from . import matlab
 except ImportError:

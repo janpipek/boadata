@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import sqlalchemy as sa
 
 from boadata.core import DataNode, DataTree
 from boadata.data.sql_types import TABLE_SEPARATOR, DatabaseTable, get_engine, split_uri
+
+if TYPE_CHECKING:
+    from boadata.core import DataObject
 
 # Schemas that are never interesting to browse
 SYSTEM_SCHEMAS = {
@@ -17,7 +22,7 @@ SYSTEM_SCHEMAS = {
 
 
 class TableNode(DataNode):
-    """A table or view in a database."""
+    """A table or view in a database (shared by all database trees)."""
 
     def __init__(self, table_name: str, parent: DataNode, *, is_view: bool = False):
         super().__init__(parent)
@@ -33,9 +38,9 @@ class TableNode(DataNode):
         return self.table_name
 
     @property
-    def db_tree(self) -> DatabaseTree:
+    def db_tree(self) -> BaseDatabaseTree:
         node = self.parent
-        while not isinstance(node, DatabaseTree):
+        while not isinstance(node, BaseDatabaseTree):
             node = node.parent
         return node
 
@@ -50,8 +55,8 @@ class TableNode(DataNode):
         return self.db_tree.uri + TABLE_SEPARATOR + self.qualified_name
 
     @property
-    def data_object(self) -> DatabaseTable:
-        return DatabaseTable.from_uri(self.uri)
+    def data_object(self) -> DataObject:
+        return self.db_tree.table_type.from_uri(self.uri)
 
     def has_subtree(self) -> bool:
         return False
@@ -62,7 +67,7 @@ class SchemaNode(DataNode):
 
     node_type = "SQL Schema"
 
-    def __init__(self, schema: str, parent: DataNode):
+    def __init__(self, schema: str, parent: BaseDatabaseTree):
         super().__init__(parent)
         self.schema = schema
 
@@ -78,21 +83,42 @@ class SchemaNode(DataNode):
         return False
 
     def load_children(self) -> None:
-        add_tables(self, sa.inspect(self.parent.engine), schema=self.schema)
+        self.parent.load_schema(self)
 
 
-def add_tables(node: DataNode, inspector, schema: str | None = None) -> None:
-    for name in sorted(inspector.get_table_names(schema=schema)):
-        node.add_child(TableNode(name, node))
-    for name in sorted(inspector.get_view_names(schema=schema)):
-        node.add_child(TableNode(name, node, is_view=True))
+class BaseDatabaseTree(DataTree):
+    """Common behaviour of database trees.
+
+    Subclasses define `table_type`, implement `load_children` (tables of the
+    default schema + SchemaNode's) and `load_schema` (tables of one schema).
+    """
+
+    node_type = "SQL Database"
+
+    table_type: type[DataObject]
+
+    @property
+    def data_object(self):
+        return None
+
+    def has_subtree(self) -> bool:
+        return False
+
+    def load_schema(self, node: SchemaNode) -> None:
+        raise NotImplementedError
+
+    @staticmethod
+    def add_tables(node: DataNode, tables: list[tuple[str, bool]]) -> None:
+        """Add (name, is_view) items, tables first, then views."""
+        for name, is_view in sorted(tables, key=lambda t: (t[1], t[0])):
+            node.add_child(TableNode(name, node, is_view=is_view))
 
 
 @DataTree.register_tree
-class DatabaseTree(DataTree):
+class DatabaseTree(BaseDatabaseTree):
     """Any database accessible via SQLAlchemy (or a SQLite file)."""
 
-    node_type = "SQL Database"
+    table_type = DatabaseTable
 
     def __init__(self, uri: str, parent=None):
         db_url, table = split_uri(uri)
@@ -104,20 +130,22 @@ class DatabaseTree(DataTree):
     def engine(self) -> sa.Engine:
         return get_engine(self.uri)
 
-    @property
-    def data_object(self):
-        return None
-
-    def has_subtree(self) -> bool:
-        return False
+    def _tables(self, schema: str | None = None) -> list[tuple[str, bool]]:
+        inspector = sa.inspect(self.engine)
+        return [(name, False) for name in inspector.get_table_names(schema=schema)] + [
+            (name, True) for name in inspector.get_view_names(schema=schema)
+        ]
 
     def load_children(self) -> None:
+        self.add_tables(self, self._tables())
         inspector = sa.inspect(self.engine)
-        add_tables(self, inspector)
         default = inspector.default_schema_name
         for schema in sorted(inspector.get_schema_names()):
             if schema != default and schema not in SYSTEM_SCHEMAS:
                 self.add_child(SchemaNode(schema, self))
+
+    def load_schema(self, node: SchemaNode) -> None:
+        self.add_tables(node, self._tables(node.schema))
 
     @property
     def title(self) -> str:
