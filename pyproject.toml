@@ -10,7 +10,6 @@ dependencies = [
     "numpy>1.21",
     "pandas>2.0",
     "scipy>=1.14.1",
-    "blinker",
     "sqlalchemy",
     "numexpr",
     "click",
