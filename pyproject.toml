@@ -69,7 +69,14 @@ target-version = "py311"
 [tool.isort]
 profile = "black"
 
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["boadata", "tests"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "ty==0.0.115",
 ]
