@@ -1,6 +1,6 @@
 [project]
 license = "MIT"
-description = "(B)rother (O)f (A)rbitrary Data - Python CLI tools for data."
+description = "(B)rowser (O)f (A)rbitrary Data - Python CLI tools for data."
 name = "boadata"
 version = "0.4.2"
 readme = "README.md"
@@ -63,7 +63,6 @@ package = true
 [tool.ruff]
 # Be a bit tolerant
 # line-length = 100
-extend-exclude = ["docs"]
 target-version = "py311"
 
 [tool.isort]

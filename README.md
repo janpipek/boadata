@@ -1,64 +1,59 @@
 boadata
 =======
 
-(B)rowser (O)f (A)rbitrary Data - a Python browser of tabular data.
-The goal is to create a simple tool for scientists / data miners
-to browse and plot various data sources in one simple environment.
-
-It's a set of tools, as well as a library.
+(B)rowser (O)f (A)rbitrary Data – Python CLI tools and a library for browsing,
+describing and converting arbitrary data sources.
 
 Installation
 ------------
 
 ```bash
 uv tool install boadata
+# with optional backends
+uv tool install "boadata[h5py,duckdb,excel,avro,google-cloud]"
 ```
-
-Concepts
---------
-* uri - boadata tries to support odo URIs
-* data object - wrapper around basic data types (a.k.a odo.resource but with wrapper)
-* data tree - browseable that can contain nodes (some of the nodes can be data objects)
-* data conversion - between different object types
-* view - visual representation of a data objects
-
-In progress: the data objects will use narwhals mostly.
 
 CLI tools
 ---------
-Run `<command> --help` to see full list of options
+Run `<command> --help` to see the full list of options.
 
-* `boa-describe <uri>` - show basic info about a data object
-* `boa-tree <uri>` - list nodes in a data tree
-* `boa-cat <uri>` - print tabular representation of a dataobject
-* `boa-convert <from+> <to>` - convert one data source into another
-* `boa-table <uri>` - a tabular view of data based on textual
+* `boa-describe <uri>` – show basic info about a data object
+* `boa-tree <uri>` – list nodes in a data tree
+* `boa-cat <uri>` – print a tabular representation of a data object
+* `boa-convert <from+> <to>` – convert one data source into another
+* `boa-table <uri>` – interactive tabular view of data (based on textual)
 
-Status
-------
-* in (slow) development
-
-Requirements
-------------
-* pandas
-* numpy
-* numexpr
-* click
-* tabulate
-* h5py (optional)
-* sqlalchemy (optional)
-* matplotlib (to become optional)
-* bokeh (to become optional instead of matplotlib)
-* seaborn
-* pandas_profiling (optional - dataframe summaries)
-
-* Python 3.11+
+Concepts
+--------
+* **URI** – a string identifying a data source (file path, database URL, ...)
+* **data object** – a wrapper around an underlying data structure
+  (pandas / polars dataframe, numpy array, xarray, ...)
+* **data tree** – a browsable structure whose nodes may be data objects
+  (directories, HDF5 groups, database schemas, ...)
+* **data conversion** – conversion between different data object types
 
 Supported formats and sources
 -----------------------------
-* File system tree
-* HDF5
-* CSV (including web links)
-* SQL based on SqlAlchemy (sqlite supported)
-* seaborn datasets
-* MATLAB .fig files
+* File system
+* CSV / TSV (optionally gzipped)
+* JSON, plain text
+* numpy `.npy` / `.npz`
+* xarray
+* SQL databases via SQLAlchemy (tables and queries)
+* Parquet, Feather
+* MATLAB `.fig` files
+* Geant4 scoring output, field maps (Opera, COMSOL)
+* HDF5 (extra `h5py`)
+* DuckDB (extra `duckdb`)
+* Excel (extra `excel`)
+* Avro (extra `avro`)
+* Google Cloud Storage (extra `google-cloud`)
+
+Requirements
+------------
+* Python 3.11+
+* see `pyproject.toml` for dependencies and optional extras
+
+Status
+------
+Alpha, in (slow) development.
