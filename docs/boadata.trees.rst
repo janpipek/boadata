@@ -36,14 +36,6 @@ boadata.trees.hdf5 module
     :undoc-members:
     :show-inheritance:
 
-boadata.trees.pydaset module
-----------------------------
-
-.. automodule:: boadata.trees.pydaset
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
 boadata.trees.sql module
 ------------------------
 

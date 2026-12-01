@@ -68,14 +68,6 @@ boadata.data.plotting_types module
     :undoc-members:
     :show-inheritance:
 
-boadata.data.pydataset_types module
------------------------------------
-
-.. automodule:: boadata.data.pydataset_types
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
 boadata.data.sql_types module
 -----------------------------
 
