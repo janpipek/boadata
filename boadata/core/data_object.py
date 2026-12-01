@@ -4,7 +4,6 @@ import weakref
 from collections import OrderedDict
 from typing import TYPE_CHECKING, Final
 
-import blinker
 import numexpr as ne
 import numpy as np
 
@@ -276,8 +275,6 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         self.uri = uri
         if source is not None:
             self.source = weakref.ref(source)
-
-    changed = blinker.Signal("changed")  # For dynamic data objects
 
     real_type: ClassVar[Type] = None
 

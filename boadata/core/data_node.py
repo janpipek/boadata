@@ -3,8 +3,6 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Iterable
 
-import blinker
-
 from boadata.core.data_object import DataObject, UnknownDataObjectError
 
 if TYPE_CHECKING:
@@ -12,17 +10,7 @@ if TYPE_CHECKING:
 
 
 class DataNode:
-    """A branch/leaf in a data tree.
-
-    Signals:
-    --------
-    There are three blinker-based signals emitted by the data node:
-    * child_added(child)
-    * child_removed(child)
-    * changed
-
-    They are not emitted before children are loaded.
-    """
+    """A branch/leaf in a data tree."""
 
     def __init__(self, parent: Optional[DataNode] = None, uri: Optional[str] = None):
         self.parent = parent
@@ -32,11 +20,6 @@ class DataNode:
         self._uri = uri
 
     node_type: str = "Unknown"
-
-    # Signals
-    child_added = blinker.Signal("child_added")
-    child_removed = blinker.Signal("child_removed")
-    changed = blinker.Signal("changed")
 
     @property
     def data_object(self) -> Optional[DataObject]:
@@ -128,7 +111,6 @@ class DataNode:
             self._children = []
             self.load_children()
             self.children_loaded = True
-            self.changed.send(self)
         return self._children
 
     @property
@@ -138,19 +120,12 @@ class DataNode:
     def add_child(self, child: DataNode) -> None:
         if child not in self._children:
             child.parent = self
-            self.changed.connect(self._on_changed, sender=child)
             self._children.append(child)
-            if self.children_loaded:
-                self.child_added.send(self, child=child)
-                self._on_changed()
             logging.debug("Child %s added to node %s." % (child.title, self.title))
 
     def remove_child(self, child: DataNode) -> None:
         if child in self._children:
             self._children.remove(child)
-            if self.children_loaded:
-                self.child_removed.send(self, child=child)
-                self._on_changed()
             logging.debug("Child %s removed node %s." % (child.title, self.title))
 
     def load_children(self) -> None:
@@ -167,11 +142,6 @@ class DataNode:
         """Force children reloading."""
         self._children = []
         self.children_loaded = False
-        self.changed.send(self)
-
-    def _on_changed(self, *args):
-        """Called after any change of this node or its children."""
-        self.changed.send(self)
 
     def _repr_html_(self) -> str:
         """Simple HTML representation to be used e.g. in IPython."""
@@ -194,18 +164,3 @@ class DataNode:
                 return child
         return None
 
-
-# Event logging
-@DataNode.child_added.connect
-def _log_child_added(sender, *args, **kwargs):
-    logging.debug("Event 'child_added' sent from node %s." % sender.title)
-
-
-@DataNode.child_removed.connect
-def _log_child_removed(sender, *args, **kwargs):
-    logging.debug("Event 'child_removed' sent from node %s." % sender.title)
-
-
-@DataNode.changed.connect
-def _log_changed(sender, *args, **kwargs):
-    logging.debug("Event 'changed' sent from node %s." % sender.title)
