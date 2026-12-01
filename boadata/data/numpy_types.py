@@ -29,7 +29,7 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
     def shape(self) -> Tuple[int, ...]:
         return self.inner_data.shape
 
-    def dropna(self, flatten: bool = False) -> "NumpyArrayBase":
+    def dropna(self, flatten: bool = False) -> DataObject:
         if self.ndim > 1 and not flatten:
             raise RuntimeError(
                 "dropna not allowed for multidimensional arrays. Override by flatten=True"

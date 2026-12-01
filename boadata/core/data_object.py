@@ -20,7 +20,9 @@ from boadata.core.exceptions import (
 )
 
 if TYPE_CHECKING:
-    from typing import Any, Callable, ClassVar, List, Optional, Tuple, Union
+    from typing import Any, Callable, ClassVar, List, Optional, Tuple, TypeVar, Union
+
+    DataObjectT = TypeVar("DataObjectT", bound=type["DataObject"])
 
 
 class _DataObjectRegistry:
@@ -31,7 +33,7 @@ class _DataObjectRegistry:
     @staticmethod
     def register_type(
         default: bool = False,
-    ) -> Callable[[type[DataObject]], type[DataObject]]:
+    ) -> Callable[[DataObjectT], DataObjectT]:
         """Decorator that registers the data type
 
         :param default: Whether to serve as DataObject.from_native handler
@@ -45,7 +47,7 @@ class _DataObjectRegistry:
                 "Invalid use of decorator. Please, use DataObject.register_type() "
             )
 
-        def wrap(boadata_type: type[DataObject]) -> type[DataObject]:
+        def wrap(boadata_type: DataObjectT) -> DataObjectT:
             DataObject.registered_types[boadata_type.type_name] = boadata_type
             DataConversion.discover(boadata_type)
             if default:
@@ -317,7 +319,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         wrap: bool = True,
         unwrap_args: bool = True,
         same_class: bool = True,
-        through: Optional[type] = None,
+        through: Optional[str] = None,
     ):
         """Decorator to apply on DataObject descendants.
 

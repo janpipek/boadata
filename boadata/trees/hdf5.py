@@ -8,7 +8,7 @@ import h5py
 from boadata.core import DataNode, DataTree
 
 
-def create_hdf_node(h5_object: h5py.highlevel.HLObject) -> Hdf5Node:
+def create_hdf_node(h5_object: h5py.Group | h5py.Dataset) -> Hdf5Node | None:
     if isinstance(h5_object, h5py.Group):
         return GroupNode(h5_object)
     elif isinstance(h5_object, h5py.Dataset):

@@ -13,7 +13,7 @@ class MatlabFigXYData(XYPlotDataSeriesBase):
 
     @classmethod
     def accepts_uri(cls, uri: str) -> bool:
-        return uri and uri.endswith(".fig")
+        return bool(uri) and uri.endswith(".fig")
 
     @classmethod
     def _from_oldmatlab(cls, uri: str, **kwargs) -> "MatlabFigXYData":
