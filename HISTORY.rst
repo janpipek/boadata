@@ -1,3 +1,18 @@
+0.5.0 (2026-12-01)
+------------------
+* native DuckDB support (``duckdb`` extra): tables, queries and a browsable tree
+* SQL database tree restored on top of SQLAlchemy (any dialect, views, schemas)
+* support for numpy ``.npy`` and ``.npz`` files
+* feather support restored via pandas and pyarrow (``feather`` extra)
+* ``boa-tree -i`` shows HDF5 dataset shape and dtype
+* new exception hierarchy rooted in ``BoadataError`` (old exception names removed)
+* removed pydataset, data.world and pydons (MATLAB 7.3 figures) integrations
+* removed blinker dependency; lower bounds set for all direct dependencies
+* fixes: ``DataNode.walk`` (duplicates, subtree levels), ``DataNode.__getitem__``,
+  numpy to pandas series conversion, ``NumpyArray.mode`` with recent scipy,
+  ``.size`` and ``.as_matrix``, tree constructors accepting ``uri``
+* development: pytest suite, ty type checking (enforced for ``boadata/core``), AGENTS.md
+
 0.4.2 (2025-09-23)
 ------------------
 * improved boa-table for big tables
