@@ -74,8 +74,10 @@ class DataNode:
                     )
             if include_subtree:
                 if self.has_subtree():
+                    # The subtree root stands in for this node (it is not yielded),
+                    # so its children belong one level below this node.
                     yield from self.subtree().walk(
-                        current_level=current_level + 1,
+                        current_level=current_level,
                         current_subtree=True,
                         include_self=False,
                         include_children=include_children,
