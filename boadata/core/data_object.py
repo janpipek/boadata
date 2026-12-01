@@ -7,22 +7,20 @@ from typing import TYPE_CHECKING, Final
 import numexpr as ne
 import numpy as np
 
-from boadata.core.data_conversion import ConversionUnknown, DataConversion
+from boadata.core.data_conversion import DataConversion
+from boadata.core.exceptions import (
+    ConversionNotFoundError,
+    InvalidInnerDataError,
+    LoadError,
+    RegistrationError,
+    UnknownTypeNameError,
+    UnsupportedDataUriError,
+    UnsupportedNativeTypeError,
+    UnsupportedOperationError,
+)
 
 if TYPE_CHECKING:
-    from typing import Any, Callable, ClassVar, List, Optional, Tuple, Type, Union
-
-
-class UnknownDataObjectError(Exception):
-    """"""
-
-
-class InvalidDataObjectError(Exception):
-    """"""
-
-
-class UnsupportedDataOperationError(Exception):
-    """"""
+    from typing import Any, Callable, ClassVar, List, Optional, Tuple, Union
 
 
 class _DataObjectRegistry:
@@ -41,7 +39,7 @@ class _DataObjectRegistry:
         (see DataConversion.discover)
         """
         if isinstance(default, type):
-            raise RuntimeError(
+            raise RegistrationError(
                 "Invalid use of decorator. Please, use DataObject.register_type() "
             )
 
@@ -77,18 +75,33 @@ class _DataObjectConversions:
         by checking all registered types.
         """
         if cls == DataObject:
-            last_exception = None
+            declined: list[UnsupportedDataUriError] = []
+            failures: list[Exception] = []
             for type_ in DataObject.registered_types.values():
                 if type_.accepts_uri(uri):
                     try:
                         return type_.from_uri(uri, **kwargs)
+                    except UnsupportedDataUriError as exc:
+                        # The type declined the URI after a closer look.
+                        declined.append(exc)
                     except Exception as exc:
-                        last_exception = exc
-            if last_exception:
-                raise last_exception
-            raise UnknownDataObjectError(f"Cannot interpret '{uri}'.")
+                        exc.add_note(f"Raised by {type_.__name__}.from_uri")
+                        failures.append(exc)
+            if failures:
+                raise LoadError(f"Cannot load '{uri}'.") from ExceptionGroup(
+                    f"All candidate types failed to load '{uri}'", failures
+                )
+            if len(declined) == 1:
+                raise declined[0]
+            if declined:
+                raise UnsupportedDataUriError(
+                    f"Cannot interpret '{uri}'."
+                ) from ExceptionGroup("All candidate types declined", declined)
+            raise UnsupportedDataUriError(f"Cannot interpret '{uri}'.")
         else:
-            raise UnknownDataObjectError(f"Cannot interpret '{uri}' as {cls.__name__}.")
+            raise UnsupportedDataUriError(
+                f"Cannot interpret '{uri}' as {cls.__name__}."
+            )
 
     @classmethod
     def from_native(cls, native_object: Any, **kwargs) -> DataObject:
@@ -105,7 +118,7 @@ class _DataObjectConversions:
                 return native_object
             boadata_type = DataObject.registered_default_types.get(type(native_object))
             if not boadata_type:
-                raise UnknownDataObjectError(
+                raise UnsupportedNativeTypeError(
                     "Cannot interpret native object of the type {0}.".format(
                         type(native_object)
                     )
@@ -162,8 +175,8 @@ class _DataObjectConversions:
                     ", ".join(available)
                 )
             )
-        # TODO: check argument?
-
+        if new_type_name not in DataObject.registered_types:
+            raise UnknownTypeNameError(f"Unknown data type: '{new_type_name}'.")
         new_type = DataObject.registered_types[new_type_name]
         if isinstance(self, new_type):
             return self
@@ -176,7 +189,7 @@ class _DataObjectConversions:
                 for key in DataConversion.registered_conversions.keys()
                 if key[0] == self.__class__.type_name
             ]
-            raise ConversionUnknown(
+            raise ConversionNotFoundError(
                 "Unknown conversion from {0} to {1}. Available: {2}".format(
                     self.__class__.type_name, new_type_name, ", ".join(available)
                 )
@@ -193,7 +206,7 @@ class _DataObjectInterface:
     """
 
     @property
-    def shape(self) -> Tuple[int, ...]:
+    def shape(self) -> tuple[int, ...]:
         """Shape of the data.
 
         Example: Shape of the 4x3 matrix is (4, 3)
@@ -221,7 +234,7 @@ class _DataObjectInterface:
             from functools import reduce
             from operator import mul
 
-            reduce(mul, self.shape, 1)
+            return reduce(mul, self.shape, 1)
 
     @property
     def dtype(self):
@@ -231,7 +244,7 @@ class _DataObjectInterface:
             return None
 
     @property
-    def columns(self) -> Optional[List[str]]:
+    def columns(self) -> list[str] | None:
         """Column names (in multidimensional mappings, the value variables)
 
         Default variant understands pandas DataFrames
@@ -242,7 +255,7 @@ class _DataObjectInterface:
             return None
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         if hasattr(self.inner_data, "name"):
             return self.inner_data.name
         else:
@@ -266,17 +279,21 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         **kwargs,
     ):
         if self.real_type and not isinstance(inner_data, self.real_type):
-            raise InvalidDataObjectError(
-                "Invalid type of inner data: `{0}` instead of expected `{1}`".format(
-                    inner_data.__class__.__name__, self.real_type.__name__
+            if inner_data is None:
+                raise InvalidInnerDataError(
+                    f"{type(self).__name__} requires inner_data of type "
+                    f"`{self.real_type.__name__}`."
                 )
+            raise InvalidInnerDataError(
+                f"Invalid type of inner data: `{type(inner_data).__name__}` "
+                f"instead of expected `{self.real_type.__name__}`."
             )
         self.inner_data = inner_data
         self.uri = uri
         if source is not None:
             self.source = weakref.ref(source)
 
-    real_type: ClassVar[Type] = None
+    real_type: ClassVar[type] = None
 
     type_name: ClassVar[str] = None
 
@@ -329,7 +346,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
                     else:
                         try:
                             return DataObject.from_native(result)
-                        except UnknownDataObjectError:
+                        except UnsupportedNativeTypeError:
                             return result
 
                 return proxied_method
@@ -366,7 +383,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         """
         if sql:
             if "sql" not in dir(self):
-                raise RuntimeError(
+                raise UnsupportedOperationError(
                     "Object {0} does not support SQL.".format(self.__class__.__name__)
                 )
             query = "SELECT * FROM data WHERE {0}".format(condition)
@@ -380,7 +397,7 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
             else:
                 mask = self.evaluate(condition, wrap=False)
                 if mask.dtype != np.dtype(bool):
-                    raise UnsupportedDataOperationError(
+                    raise ValueError(
                         "The result of condition has to be a boolean array"
                     )
             return DataObject.from_native(self.inner_data[mask], source=self)
@@ -395,6 +412,6 @@ class DataObject(_DataObjectRegistry, _DataObjectConversions, _DataObjectInterfa
         result = method(*args, **kwargs)
         try:
             result = DataObject.from_native(result)
-        except RuntimeError:
+        except UnsupportedNativeTypeError:
             pass
         return result

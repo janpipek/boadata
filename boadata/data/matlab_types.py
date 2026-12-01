@@ -1,6 +1,7 @@
 from numpy import size
 
 from boadata.core import DataObject
+from boadata.core.exceptions import LoadError
 
 from .numpy_types import NumpyArrayBase
 from .plotting_types import XYPlotDataSeriesBase
@@ -53,8 +54,8 @@ class MatlabFigXYData(XYPlotDataSeriesBase):
     def from_uri(cls, uri: str, **kwargs) -> "MatlabFigXYData":
         try:
             return cls._from_oldmatlab(uri, **kwargs)
-        except RuntimeError:
-            raise RuntimeError("Cannot interpret MATLAB figure {0}".format(uri))
+        except RuntimeError as exc:
+            raise LoadError(f"Cannot interpret MATLAB figure {uri}") from exc
 
 
 @DataObject.register_type()

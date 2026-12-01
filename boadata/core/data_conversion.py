@@ -3,18 +3,12 @@ from __future__ import annotations
 from collections import OrderedDict
 from typing import TYPE_CHECKING
 
+from boadata.core.exceptions import ConversionNotApplicableError, RegistrationError
+
 if TYPE_CHECKING:
     from typing import Type, Union
 
     from boadata.core import DataObject
-
-
-class ConversionUnknown(RuntimeError):
-    pass
-
-
-class ConversionConditionFailed(RuntimeError):
-    pass
 
 
 class DataConversion:
@@ -102,7 +96,9 @@ class DataConversion:
 
     def convert(self, origin, check=True, **kwargs):
         if check and not self.applies(origin):
-            raise ConversionConditionFailed("Cannot convert to " + self.type_name2)
+            raise ConversionNotApplicableError(
+                f"Cannot convert this {self.type_name1} to {self.type_name2}."
+            )
         return self._convert(origin, **kwargs)
 
     def _convert(self, origin, **kwargs):
@@ -163,7 +159,7 @@ class DataConversion:
     def enable_to(cls, type2, condition=None, **kwargs):
         def wrap(type1):
             if hasattr(type1, "_registered"):
-                raise RuntimeError(
+                raise RegistrationError(
                     "Cannot decorate already registered types with conversions."
                 )
             kwargs["condition"] = condition

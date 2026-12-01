@@ -20,6 +20,7 @@ import pandas as pd
 
 from boadata.core.data_conversion import ChainConversion
 from boadata.core.data_object import DataObject
+from boadata.core.exceptions import UnsupportedDataUriError
 from boadata.data.pandas_types import PandasDataFrameBase
 
 DUCKDB_EXTENSIONS = (".duckdb", ".ddb")
@@ -97,7 +98,7 @@ def resolve_table_name(
         schema, table = name.split(".", 1)
         if (schema, table) in tables:
             return schema, table
-    raise ValueError(f"Table not found in DuckDB database: {name}")
+    raise UnsupportedDataUriError(f"Table not found in DuckDB database: {name}")
 
 
 @DataObject.register_type()
@@ -128,7 +129,7 @@ class DuckDBTable(DataObject):
     def from_uri(cls, uri: str, **kwargs) -> DuckDBTable:
         path, table_name = split_uri(uri)
         if not (path and table_name):
-            raise ValueError(f"Not a DuckDB table URI: {uri}")
+            raise UnsupportedDataUriError(f"Not a DuckDB table URI: {uri}")
         connection = connect(path)
         schema, table = resolve_table_name(connection, table_name)
         relation = connection.sql(

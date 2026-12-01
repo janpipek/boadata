@@ -41,7 +41,7 @@ def wrap(native_object, force: bool = True, **kwargs) -> DataObject:
 
     try:
         return core.DataObject.from_native(native_object, **kwargs)
-    except RuntimeError:
+    except core.UnsupportedNativeTypeError:
         if not force:
             return native_object
         raise
@@ -68,13 +68,4 @@ def tree(uri: str) -> DataTree:
     # Enforce tree loading
     from boadata import trees  # noqa: F401
 
-    tree = None
-    for cls in DataTree.registered_trees:
-        if cls.accepts_uri(uri):
-            try:
-                tree = cls(uri=uri)
-            except RuntimeError:
-                pass
-    if not tree:
-        raise RuntimeError("No tree understood could be created from URI=" + uri)
-    return tree
+    return DataTree.from_uri(uri)

@@ -316,7 +316,7 @@ class PandasSeriesBase(_PandasBase, AsArrayMixin):
 
 
 @DataObject.register_type(default=True)
-@MethodConversion.enable_to("numpy_array", method_name="as_matrix")
+@MethodConversion.enable_to("numpy_array", method_name="to_numpy")
 class PandasDataFrame(PandasDataFrameBase):
     type_name = "pandas_data_frame"
 
@@ -332,7 +332,7 @@ class PandasDataFrame(PandasDataFrameBase):
 
 
 @DataObject.register_type(default=True)
-@MethodConversion.enable_to("numpy_array", method_name="as_matrix")
+@MethodConversion.enable_to("numpy_array", method_name="to_numpy")
 class PandasSeries(PandasSeriesBase):
     type_name = "pandas_series"
 

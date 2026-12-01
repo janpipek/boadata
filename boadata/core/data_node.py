@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Iterable
+from typing import TYPE_CHECKING
 
-from boadata.core.data_object import DataObject, UnknownDataObjectError
+from boadata.core.data_object import DataObject
+from boadata.core.exceptions import UnsupportedDataUriError
 
 if TYPE_CHECKING:
-    from typing import Iterator, List, Optional, Tuple
+    from collections.abc import Sequence
+    from typing import Iterator, Optional, Tuple
 
 
 class DataNode:
@@ -22,7 +24,7 @@ class DataNode:
     node_type: str = "Unknown"
 
     @property
-    def data_object(self) -> Optional[DataObject]:
+    def data_object(self) -> DataObject | None:
         """The data object
 
         This is the default, relatively inefficient variant, based on URI.
@@ -36,7 +38,7 @@ class DataNode:
 
         try:
             return DataObject.from_uri(self.uri)
-        except UnknownDataObjectError:
+        except UnsupportedDataUriError:
             return None
 
     @property
@@ -65,14 +67,22 @@ class DataNode:
             if include_children:
                 for child in self.iter_children():
                     yield from child.walk(
-                        current_level=current_level + 1, max_level=max_level
+                        current_level=current_level + 1,
+                        current_subtree=current_subtree,
+                        include_children=include_children,
+                        include_subtree=include_subtree,
+                        max_level=max_level,
                     )
             if include_subtree:
                 if self.has_subtree():
+                    # The subtree root stands in for this node (it is not yielded),
+                    # so its children belong one level below this node.
                     yield from self.subtree().walk(
-                        current_level=current_level + 1,
+                        current_level=current_level,
                         current_subtree=True,
                         include_self=False,
+                        include_children=include_children,
+                        include_subtree=include_subtree,
                         max_level=max_level,
                     )
 
@@ -99,12 +109,14 @@ class DataNode:
         if not self.uri:
             return False
         for cls in DataTree.registered_trees:
-            if cls.accepts_uri(self.uri) and cls != self.__class__:
+            if issubclass(cls, type(self)):
+                continue
+            if cls.accepts_uri(self.uri):
                 return True
         return False
 
     @property
-    def children(self) -> Iterable[DataNode]:
+    def children(self) -> Sequence[DataNode]:
         """Lazy access to children."""
         # TODO: Add option to disable caching
         if not self.children_loaded:
@@ -114,7 +126,7 @@ class DataNode:
         return self._children
 
     @property
-    def child_names(self) -> List[str]:
+    def child_names(self) -> list[str]:
         return [child.title for child in self.children]
 
     def add_child(self, child: DataNode) -> None:
@@ -133,8 +145,8 @@ class DataNode:
 
         This method is called when children are requested from a fresh node.
 
-        For leaf nodes, this method does not nothing.
-        For branch nodes, it has to be overriden.
+        For leaf nodes, this method does not do anything.
+        For branch nodes, it has to be overridden.
         """
         pass
 
@@ -154,13 +166,18 @@ class DataNode:
             s += "</ul>"
         return s
 
-    def __getitem__(self, name):
-        if isinstance(name, int):
-            if name > len(self.children):
+    def __getitem__(self, key: int | str) -> DataNode | None:
+        if isinstance(key, int):
+            try:
+                return self.children[key]
+            except IndexError:
+                # TODO: Rethink raising error instead
                 return None
-            return self.children[name]
-        for child in self.children:
-            if child.title == name:
-                return child
-        return None
 
+        for child in self.children:
+            if child.title == key:
+                return child
+
+        # TODO: Support slices?
+
+        return None

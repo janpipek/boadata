@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from boadata.core import DataTree
+from boadata.core.exceptions import UnsupportedTreeUriError
 from boadata.data.duckdb_types import DuckDBTable, connect, list_tables, split_uri
 from boadata.trees.sql import BaseDatabaseTree, SchemaNode
 
@@ -16,7 +17,7 @@ class DuckDBTree(BaseDatabaseTree):
     def __init__(self, uri: str, parent=None):
         path, table = split_uri(uri)
         if not path or table:
-            raise RuntimeError(f"Not a DuckDB database URI: {uri}")
+            raise UnsupportedTreeUriError(f"Not a DuckDB database URI: {uri}")
         super().__init__(parent, uri=path)
 
     @property

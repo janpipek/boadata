@@ -6,6 +6,7 @@ import numpy as np
 
 from boadata.core import DataObject
 from boadata.core.data_conversion import ConstructorConversion, DataConversion
+from boadata.core.exceptions import UnsupportedDataUriError, UnsupportedOperationError
 
 from .mixins import (
     AsArrayMixin,
@@ -68,7 +69,9 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
     def histogram(self, *args, **kwargs) -> HistogramData:
         data = self.inner_data
         if self.dtype.kind not in "iuf":
-            raise RuntimeError("Not supported")
+            raise UnsupportedOperationError(
+                f"Histogram not supported for dtype {self.dtype}."
+            )
             # import collections
             # map = collections.defaultdict(lambda: 0)
             # for item in data.flatten():
@@ -85,10 +88,9 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
 
     def mode(self):
         """Mode interpreted as in scipy.mode"""
-        import scipy
+        from scipy import stats
 
-        result = scipy.stats.mode(self.inner_data, axis=None)[0]
-        return result[0]
+        return stats.mode(self.inner_data, axis=None).mode
 
     def where(self, condition):
         """Run a condition on numpy array
@@ -130,14 +132,14 @@ class NumpyArray(
         with np.load(file, allow_pickle=False) as archive:
             if not key:
                 if len(archive.files) != 1:
-                    raise RuntimeError(
+                    raise UnsupportedDataUriError(
                         f"'{file}' contains multiple arrays "
                         f"({', '.join(archive.files)}); "
                         f"select one with '{file}::<key>'."
                     )
                 key = archive.files[0]
             if key not in archive.files:
-                raise KeyError(
+                raise UnsupportedDataUriError(
                     f"Array '{key}' not found in '{file}' "
                     f"(available: {', '.join(archive.files)})."
                 )
