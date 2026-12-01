@@ -115,6 +115,8 @@ class DataNode:
         """Whether the node can serve as a root of another tree."""
         from .data_tree import DataTree
 
+        if not self.uri:
+            return False
         for cls in DataTree.registered_trees:
             if cls.accepts_uri(self.uri) and cls != self.__class__:
                 return True

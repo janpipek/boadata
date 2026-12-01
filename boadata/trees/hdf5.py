@@ -39,10 +39,10 @@ class Hdf5Node(DataNode):
 
 @DataTree.register_tree
 class Hdf5FileNode(Hdf5Node, DataTree):
-    def __init__(self, path, parent=None):
-        super(Hdf5FileNode, self).__init__(parent)
-        self.path = path
-        self.h5_object = h5py.File(self.path, "r")
+    def __init__(self, uri, parent=None):
+        super().__init__(h5py.File(uri, "r"), parent=parent)
+        self._uri = uri
+        self.path = uri
 
     node_type = "HDF5 file"
 

@@ -30,11 +30,11 @@ class OldMatlabTree(DataTree):
             and (uri.endswith(".mat") or uri.endswith(".fig"))
         )
 
-    def __init__(self, path, parent=None):
+    def __init__(self, uri, parent=None):
         from scipy.io import loadmat
 
-        super(OldMatlabTree, self).__init__(parent=parent, uri=path)
-        self.inner_dict = loadmat(path)
+        super().__init__(parent=parent, uri=uri)
+        self.inner_dict = loadmat(uri)
 
     def load_children(self):
         for key in self.inner_dict.keys():
