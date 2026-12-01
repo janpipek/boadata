@@ -88,10 +88,9 @@ class NumpyArrayBase(DataObject, CopyableMixin, IteratorMixin):
 
     def mode(self):
         """Mode interpreted as in scipy.mode"""
-        import scipy
+        from scipy import stats
 
-        result = scipy.stats.mode(self.inner_data, axis=None)[0]
-        return result[0]
+        return stats.mode(self.inner_data, axis=None).mode
 
     def where(self, condition):
         """Run a condition on numpy array
