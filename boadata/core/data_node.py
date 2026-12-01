@@ -66,7 +66,11 @@ class DataNode:
             if include_children:
                 for child in self.iter_children():
                     yield from child.walk(
-                        current_level=current_level + 1, max_level=max_level
+                        current_level=current_level + 1,
+                        current_subtree=current_subtree,
+                        include_children=include_children,
+                        include_subtree=include_subtree,
+                        max_level=max_level,
                     )
             if include_subtree:
                 if self.has_subtree():
@@ -74,6 +78,8 @@ class DataNode:
                         current_level=current_level + 1,
                         current_subtree=True,
                         include_self=False,
+                        include_children=include_children,
+                        include_subtree=include_subtree,
                         max_level=max_level,
                     )
 
@@ -100,7 +106,9 @@ class DataNode:
         if not self.uri:
             return False
         for cls in DataTree.registered_trees:
-            if cls.accepts_uri(self.uri) and cls != self.__class__:
+            if issubclass(cls, type(self)):
+                continue
+            if cls.accepts_uri(self.uri):
                 return True
         return False
 
